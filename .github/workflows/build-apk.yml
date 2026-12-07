@@ -1,0 +1,43 @@
+
+name: Build ASU Schedule APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download source
+        run: |
+          curl -fL "https://github.com/alexsscrew-sudo/asu/releases/download/v1/ASU-Schedule-0.1.0-source.zip" -o source.zip
+          unzip -q source.zip -d .
+          test -f ASU-Schedule/app/build.gradle.kts
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        working-directory: ASU-Schedule
+        run: gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ASU-Schedule-debug-apk
+          path: ASU-Schedule/app/build/outputs/apk/debug/app-debug.apk
